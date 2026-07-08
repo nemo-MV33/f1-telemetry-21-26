@@ -95,6 +95,8 @@ def decode_packet(data: bytes) -> dict | None:
         return None
 
     packet_id = header["packet_id"]
+    if packet_id == PACKET_SESSION:
+        return {"header": header, "packet_id": packet_id, "session": decode_session(data, header)}
     if packet_id == PACKET_MOTION:
         car = header["player_car_index"]
         return {"header": header, "packet_id": packet_id, "motion": decode_motion(data, layout, car)}
@@ -113,6 +115,23 @@ def decode_packet(data: bytes) -> dict | None:
         car = header["player_car_index"]
         return {"header": header, "packet_id": packet_id, "car_damage": decode_car_damage(data, layout, car)}
     return {"header": header, "packet_id": packet_id}
+
+
+def decode_session(data: bytes, header: dict) -> dict:
+    """These offsets are the same in every supported year - weather/temps/
+    trackId/sessionType sit right at the start of the Session packet and
+    haven't moved since F1 21."""
+    base = header["header_size"]
+    return {
+        "weather": _u8(data, base + 0),
+        "track_temperature": _i8(data, base + 1),
+        "air_temperature": _i8(data, base + 2),
+        "total_laps": _u8(data, base + 3),
+        "session_type": _u8(data, base + 6),
+        "track_id": _i8(data, base + 7),
+        "session_time_left": _u16(data, base + 9),
+        "session_duration": _u16(data, base + 11),
+    }
 
 
 def decode_motion(data: bytes, layout, car_index: int) -> dict:
@@ -219,6 +238,12 @@ def decode_car_telemetry(data: bytes, layout, car_index: int) -> dict:
             "rear_right": _f32(data, base + tp + 4),
             "front_left": _f32(data, base + tp + 8),
             "front_right": _f32(data, base + tp + 12),
+        },
+        "tyre_surface_temperatures": {
+            "rear_left": _u8(data, base + 30),
+            "rear_right": _u8(data, base + 31),
+            "front_left": _u8(data, base + 32),
+            "front_right": _u8(data, base + 33),
         },
     }
 
