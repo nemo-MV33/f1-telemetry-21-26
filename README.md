@@ -22,6 +22,12 @@ called out explicitly, a Python decoder you can actually import and run, and
 byte-level test fixtures so you can check your own implementation against
 mine in whatever language you're writing it in.
 
+Also in here: a free desktop app for anyone who isn't on iOS - most F1
+players are on PC, and until Northly F1 clears App Store review they don't
+have anywhere to get this at all. See `desktop/README.md` - short version,
+download it from Releases, double-click, no Python or programming knowledge
+needed.
+
 ## What's here
 
 - **`spec/`** - byte offset tables per packet type (header, motion, lap data,
@@ -29,6 +35,10 @@ mine in whatever language you're writing it in.
   between years written out instead of six separate near-identical docs.
 - **`python/`** - a small, dependency-free reference decoder. `pip install`
   isn't even required to try it, it's plain stdlib.
+- **`desktop/`** - a free live telemetry dashboard built on top of that
+  decoder, packaged as a plain Windows/macOS executable - the point of this
+  whole side of the repo, honestly, since not everyone playing F1 owns an
+  Apple device.
 - **`fixtures/`** - JSON files pairing a raw packet (as hex) with what a
   correct decoder should produce for it, for testing implementations in
   other languages against.
