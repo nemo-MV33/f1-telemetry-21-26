@@ -3,6 +3,8 @@ waiting on a socket read; decoded packets get pushed onto a queue the GUI
 polls on its own schedule via Tk's `.after()`.
 """
 
+from __future__ import annotations
+
 import queue
 import socket
 import threading

@@ -4,6 +4,8 @@ car's own path traced lap after lap draws the circuit itself, the same way
 a GPS watch draws a running route with no map tile underneath it.
 """
 
+from __future__ import annotations
+
 import tkinter as tk
 
 
