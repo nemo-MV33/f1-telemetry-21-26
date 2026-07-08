@@ -173,6 +173,23 @@ class DecoderTests(unittest.TestCase):
         data = legacy_packet(2020, packet_id=6, size=100)
         self.assertIsNone(decode_packet(bytes(data)))
 
+    def test_car_setup_decodes_stable_offsets(self):
+        # CarSetupData is unchanged across every supported year - checked
+        # here against F1 21 (legacy header) to also confirm the header
+        # size doesn't throw the payload offset off.
+        data = legacy_packet(2021, packet_id=5, size=24 + 22 * 50)
+        base = 24
+        data[base + 0] = 35   # front wing
+        data[base + 1] = 40   # rear wing
+        data[base + 27] = 55  # brake bias
+        _write_f32(data, base + 4, -3.0)  # front camber
+
+        result = decode_packet(bytes(data))["car_setup"]
+        self.assertEqual(result["front_wing"], 35)
+        self.assertEqual(result["rear_wing"], 40)
+        self.assertEqual(result["brake_bias"], 55)
+        self.assertAlmostEqual(result["front_camber"], -3.0, places=3)
+
 
 if __name__ == "__main__":
     unittest.main()

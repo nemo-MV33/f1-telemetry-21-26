@@ -105,6 +105,9 @@ def decode_packet(data: bytes) -> dict | None:
         return {"header": header, "packet_id": packet_id, "lap_data": decode_lap(data, layout, car)}
     if packet_id == PACKET_PARTICIPANTS:
         return {"header": header, "packet_id": packet_id, "participants": decode_participants(data, layout)}
+    if packet_id == PACKET_CAR_SETUPS:
+        car = header["player_car_index"]
+        return {"header": header, "packet_id": packet_id, "car_setup": decode_car_setup(data, layout, car)}
     if packet_id == PACKET_CAR_TELEMETRY:
         car = header["player_car_index"]
         return {"header": header, "packet_id": packet_id, "car_telemetry": decode_car_telemetry(data, layout, car)}
@@ -220,6 +223,40 @@ def decode_participants(data: bytes, layout) -> list[dict]:
     return participants
 
 
+# CarSetupData is byte-identical across every supported year (21-26) - the
+# only struct that never changed, per the offsets already verified in the
+# Swift decoder this was ported from.
+CAR_SETUP_STRIDE = 50
+
+
+def decode_car_setup(data: bytes, layout, car_index: int) -> dict:
+    base = layout.header_size + car_index * CAR_SETUP_STRIDE
+    return {
+        "front_wing": _u8(data, base + 0),
+        "rear_wing": _u8(data, base + 1),
+        "on_throttle_diff": _u8(data, base + 2),
+        "off_throttle_diff": _u8(data, base + 3),
+        "front_camber": _f32(data, base + 4),
+        "rear_camber": _f32(data, base + 8),
+        "front_toe": _f32(data, base + 12),
+        "rear_toe": _f32(data, base + 16),
+        "front_suspension": _u8(data, base + 20),
+        "rear_suspension": _u8(data, base + 21),
+        "front_arb": _u8(data, base + 22),
+        "rear_arb": _u8(data, base + 23),
+        "front_ride_height": _u8(data, base + 24),
+        "rear_ride_height": _u8(data, base + 25),
+        "brake_pressure": _u8(data, base + 26),
+        "brake_bias": _u8(data, base + 27),
+        "tyre_pressures": {
+            "rear_left": _f32(data, base + 29),
+            "rear_right": _f32(data, base + 33),
+            "front_left": _f32(data, base + 37),
+            "front_right": _f32(data, base + 41),
+        },
+    }
+
+
 def decode_car_telemetry(data: bytes, layout, car_index: int) -> dict:
     base = layout.header_size + car_index * layout.car_telemetry_stride
     tp = layout.car_telemetry_tyre_pressure_offset
@@ -244,6 +281,18 @@ def decode_car_telemetry(data: bytes, layout, car_index: int) -> dict:
             "rear_right": _u8(data, base + 31),
             "front_left": _u8(data, base + 32),
             "front_right": _u8(data, base + 33),
+        },
+        "tyre_inner_temperatures": {
+            "rear_left": _u8(data, base + 34),
+            "rear_right": _u8(data, base + 35),
+            "front_left": _u8(data, base + 36),
+            "front_right": _u8(data, base + 37),
+        },
+        "brake_temperatures": {
+            "rear_left": _u16(data, base + 22),
+            "rear_right": _u16(data, base + 24),
+            "front_left": _u16(data, base + 26),
+            "front_right": _u16(data, base + 28),
         },
     }
 
