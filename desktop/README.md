@@ -26,21 +26,32 @@ dashboard fills in as data arrives.
 
 ## Running from source
 
-Needs Python 3.9+, nothing else - the GUI is plain `tkinter`, which ships
-with Python already.
+Needs Python 3.9+ with a real, working Tk. **On macOS, don't use the
+system `/usr/bin/python3`** (the one Xcode's command line tools install) -
+Apple bundles a very old Tcl/Tk with it that renders a completely blank
+window on recent macOS versions, silently, with no error. Get a Python that
+has a proper Tcl/Tk instead:
 
 ```
-cd desktop
-python3 run.py
+brew install python-tk
+/opt/homebrew/bin/python3.14 run.py
 ```
+
+(or install Python from [python.org](https://www.python.org/downloads/),
+which bundles a working Tcl/Tk too). Windows doesn't have this problem -
+any normal Python install there is fine.
 
 ## Building the executable yourself
 
 ```
 cd desktop
-pip install -r requirements-build.txt
 ./build_macos.sh        # or build_windows.bat on Windows
 ```
+
+`build_macos.sh` automatically looks for a Homebrew Python with a working
+Tcl/Tk instead of the broken system one - see the note above. If you build
+with the wrong Python, the resulting `.app` will look blank for anyone who
+runs it, the same way it does from source.
 
 Pushing a `vX.Y.Z` tag also builds both platforms automatically via GitHub
 Actions and attaches them to a Release - see
