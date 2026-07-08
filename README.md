@@ -3,14 +3,19 @@
 A spec doc and reference decoder for the UDP telemetry protocol used by EA's
 F1 games, covering F1 21 through F1 26.
 
-I built this while working on Northly F1, an iOS telemetry app I ship on the
-App Store. That app only needed F1 25 and
-F1 26, but a lot of people are still playing the older games, and it turns
-out there isn't really one good place anymore to find out how their UDP
-packets are laid out - the old Codemasters forum threads that used to host
-the official PDFs redirect to a generic EA support page now, and what's left
-is a handful of unofficial GitHub repos, each covering a year or two, none
-of them agreeing on struct sizes.
+I built this while working on Northly F1, an iOS telemetry app of mine.
+It's currently in App Store review - not live yet, I'll drop the link here
+once it's approved. Worth saying up front: it's going to be the first
+telemetry app in this space that's fully free, no subscription, no paywalled
+features, nothing. Most of what's out there charges monthly for basically
+the same live-dashboard idea.
+
+That app only needed F1 25 and F1 26, but a lot of people are still playing
+the older games, and it turns out there isn't really one good place anymore
+to find out how their UDP packets are laid out - the old Codemasters forum
+threads that used to host the official PDFs redirect to a generic EA support
+page now, and what's left is a handful of unofficial GitHub repos, each
+covering a year or two, none of them agreeing on struct sizes.
 
 So this is that: one place with all six years, the differences between them
 called out explicitly, a Python decoder you can actually import and run, and
